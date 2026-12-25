@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý dạy thêm • THCS Núi Thành</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script defer src="config.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar"><span class="logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2"><path d="M2 11 16 4l14 7-14 7zM7 14v8q9 7 18 0v-8M29 11v11"/></svg></span><strong>TRƯỜNG THCS NÚI THÀNH</strong><span class="push" id="who"></span><button hidden id="logout">Đăng xuất</button></div></header>
+<main class="wrap">
+<section id="login" class="panel">
+<div class="hero"><i data-lucide="school"></i> THCS NÚI THÀNH<h1>Quản lý Dạy thêm<br>Ngoài Nhà trường</h1>Thông tư 29/2024/TT-BGDĐT & Phụ lục 3</div>
+<form id="auth"><h2>Đăng nhập</h2><p>Sử dụng tài khoản do trường cấp.</p>
+<label>Tên đăng nhập<input name="username" required autocomplete="username"></label>
+<label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="primary">Đăng nhập <i data-lucide="arrow-right"></i></button><small id="notice"></small></form></section>
+<section hidden id="home">
+<div class="bar"><div><h1>Quản lý Dạy thêm Ngoài Nhà trường</h1><p>Thông tư 29/2024/TT-BGDĐT & Phụ lục 3 · Mẫu số 03</p></div>
+<button class="push" id="excel"><i data-lucide="download"></i>Xuất Excel</button><button class="primary" id="create"><i data-lucide="plus"></i>Khai báo mới</button></div>
+<div id="stats"></div>
+<section class="panel"><div class="bar tools"><h2>Danh sách hồ sơ <span id="count"></span></h2><input class="push" id="search" type="search" placeholder="Tìm giáo viên, cơ sở…" aria-label="Tìm kiếm"><button id="reset">Đặt lại</button></div>
+<div id="filters"></div><div id="results"></div></section></section></main>
+<dialog id="drawer"><div class="bar top"><h2 id="title"></h2><button class="push" id="close" aria-label="Đóng">✕</button></div><form id="body"></form></dialog>
+<div hidden id="busy"></div><div hidden id="toast" role="status"></div>
+</body></html>
