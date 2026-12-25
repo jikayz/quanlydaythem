@@ -132,3 +132,13 @@ aside .seal{width:54px}aside strong,#who{margin:0}#who{margin-left:auto;width:au
 #results tr{grid-template-columns:minmax(0,1fr) auto;padding:14px 0}
 #filters select{padding:7px}
 }
+
+#who{white-space:pre-line;text-align:center;line-height:1.7}
+#who::first-line{font-weight:700;color:#222}
+#results :is(td,th),#drawer :is(td,th){text-align:center}
+#results td button{margin:auto}
+#results td:nth-child(4),#results td:nth-child(4) small,#results th:nth-child(4){color:#ed8000;font-weight:600}
+#support{margin:auto;width:min(390px,92vw);height:auto;max-height:92dvh;padding:24px;border-radius:24px;text-align:center}
+#support img{max-width:100%;max-height:48dvh;object-fit:contain;margin-top:12px}
+#support button{width:100%;background:#2543ec;color:white}
+@media(max-width:960px){#results td:nth-child(5),#results td:nth-child(6){text-align:center}}

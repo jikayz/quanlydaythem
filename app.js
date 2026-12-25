@@ -1,10 +1,10 @@
 'use strict'
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const branches=['Cơ sở chính','Phân hiệu 1','Phân hiệu 2'],relations=['Bản thân là chủ cơ sở','Vợ/chồng','Cha/mẹ','Anh/chị/em ruột','Không có quan hệ','Khác']
+const branches=['Cơ sở chính','Phân hiệu 1','Phân hiệu 2','Phân hiệu 3','Phân hiệu 4'],relations=['Bản thân là chủ cơ sở','Vợ/chồng','Cha/mẹ','Anh/chị/em ruột','Không có quan hệ','Khác']
 const statusMap={CHO_DUYET:'Chờ duyệt',DUYET_HOP_LE:'Hợp lệ',YEU_CAU_GIAI_TRINH:'Yêu cầu giải trình'}
 const profile={TenGV:'Họ tên',PhanHieu:'Phân hiệu',ToChuyenMon:'Tổ chuyên môn',MonChinhKhoa:'Môn chính khóa',LopChinhKhoa:'Lớp chính khóa'}
 const site={TenCoSo:'Tên cơ sở',MaSoGPKD:'Mã số GPKD',DiaChiCoSo:'Địa chỉ',TenChuCoSo:'Chủ cơ sở đứng tên đăng ký',SDTCoSo:'Số điện thoại',MoiQuanHeChuCoSo:'Quan hệ với chủ cơ sở',HinhThucHoc:'Hình thức học'}
-const course={MonDayThem:'Môn dạy thêm',SoLuongLop:'Số lớp',LichDay:'Lịch dạy (ngày, giờ, lớp)',CoThuKinhPhi:'Có thu kinh phí',MucThu:'Mức thu (đồng/buổi/HS)'}
+const course={MonDayThem:'Môn dạy thêm',SoLuongLop:'Số lớp',LichDay:'Lịch dạy (ngày, giờ, lớp)',CoThuKinhPhi:'Có thu kinh phí',CachThu:'Cách thu',MucThu:'Mức thu (đồng/HS)'}
 const proof={URLDonTuNguyen:'Đơn xin học tự nguyện',URLPhuLuc3:'Báo cáo Phụ lục 3 · Mẫu số 03'}
 const review={NgayGui:'Ngày gửi',NgayDuyet:'Ngày xử lý',NguoiDuyet:'Người xử lý',LyDoGiaiTrinh:'Lý do yêu cầu giải trình'}
 let token=sessionStorage.nt||'',u,list=[],visible=[],timer,working=false,mode=0
@@ -52,8 +52,11 @@ const opts=(a,v)=>a.map(x=>'<option '+(x===v?'selected':'')+'>'+esc(x)+'</option
 const filterKeys=['PhanHieu','ToChuyenMon','MoiQuanHeChuCoSo','CoThuKinhPhi','TrangThaiDuyet']
 async function refresh(){
  const prev=u?filters():[]
- ;({u,list}=await api('list'))
- $('who').textContent=u.HoTen+' · '+({ADMIN:'Hiệu trưởng',QUAN_LY_PHAN_HIEU:'Phó Hiệu trưởng',GIAO_VIEN:'Giáo viên'})[u.Role]
+ const data=await api('list')
+ ;({u,list}=data)
+ $('create').disabled=!data.feePeriods
+ if(!data.feePeriods)toast('Cần cập nhật Apps Script để khai báo theo tháng.')
+ $('who').textContent=u.HoTen+'\n'+({ADMIN:'Hiệu trưởng',QUAN_LY_PHAN_HIEU:'Phó Hiệu trưởng',GIAO_VIEN:'Giáo viên'})[u.Role]
  $('login').hidden=true;$('home').hidden=$('logout').hidden=false
  const groups=[branches,[...new Set(list.map(x=>x.ToChuyenMon))],relations,['Có thu','Miễn phí'],[...Object.values(statusMap),'Cảnh báo']]
  $('filters').innerHTML=groups.map((a,i)=>'<label>'+['Cơ sở / Phân hiệu','Tổ chuyên môn','Quan hệ với chủ','Kinh phí','Trạng thái'][i]+'<select '+(!i&&u.Role!=='ADMIN'?'disabled':'')+'><option value="">Tất cả</option>'+opts(a,!i&&u.Role!=='ADMIN'?u.PhanHieu:prev[i])+'</select></label>').join('')
@@ -76,7 +79,7 @@ function render(){
  visible=group.filter(r=>!f[4]||(f[4]==='Cảnh báo'?warn(r):statusMap[r.TrangThaiDuyet]===f[4]))
  if(mode===1)visible.sort((a,b)=>a.TenCoSo.localeCompare(b.TenCoSo,'vi'))
  $('count').textContent=visible.length
- $('results').innerHTML=visible.length?`<table><thead><tr>${['STT','Giáo viên & Phân hiệu','Cơ sở đào tạo','Lớp & Lịch dạy','Kinh phí','Trạng thái','Thao tác'].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${visible.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.TenGV)}</b><small>${esc(r.PhanHieu)}</small></td><td>${esc(r.TenCoSo)}</td><td>${esc(r.SoLuongLop)} lớp · ${esc(r.MonDayThem)}<small>${esc(r.LichDay)}</small></td><td>${fee(r)}<small>${Number(r.MucThu).toLocaleString('vi-VN')} ₫/buổi</small></td><td>${badge(r)}</td><td><button data-i="${i}">Chi tiết</button></td></tr>`).join('')}</tbody></table>`:'<article>Không có hồ sơ phù hợp.</article>'
+ $('results').innerHTML=visible.length?`<table><thead><tr>${['STT','Giáo viên & Phân hiệu','Cơ sở đào tạo','Lớp & Lịch dạy','Kinh phí','Trạng thái','Thao tác'].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${visible.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.TenGV)}</b><small>${esc(r.PhanHieu)}</small></td><td>${esc(r.TenCoSo)}</td><td>${esc(r.SoLuongLop)} lớp · ${esc(r.MonDayThem)}<small>${esc(r.LichDay)}</small></td><td>${fee(r)}${r.CoThuKinhPhi==='Có'?'<small>'+Number(r.MucThu).toLocaleString('vi-VN')+' ₫/'+(r.CachThu==='Theo tháng'?'tháng':'buổi')+'</small>':''}</td><td>${badge(r)}</td><td><button data-i="${i}">Chi tiết</button></td></tr>`).join('')}</tbody></table>`:'<article>Không có hồ sơ phù hợp.</article>'
 }
 $('stats').onclick=e=>{
  const b=e.target.closest('button');if(!b)return
@@ -153,13 +156,14 @@ function fileData(f){
  })
 }
 function wizard(r={}){
+ if($('create').disabled)return toast('Cần cập nhật Apps Script trước khi sửa hồ sơ.')
  let step=0
- const choices={MoiQuanHeChuCoSo:relations,HinhThucHoc:['Trực tiếp','Trực tuyến','Kết hợp'],CoThuKinhPhi:['Có','Không']}
+ const choices={CachThu:['Theo tháng','Theo buổi'],MoiQuanHeChuCoSo:relations,HinhThucHoc:['Trực tiếp','Trực tuyến','Kết hợp'],CoThuKinhPhi:['Có','Không']}
  function inputs(obj){
   return '<div class="grid">'+Object.entries(obj).map(([k,l])=>{
    const attr=' required name="'+k+'"'
    const val=esc(r[k])
-   const field=choices[k]?'<select'+attr+'><option value="">Chọn…</option>'+opts(choices[k],r[k])+'</select>':k==='LichDay'?'<textarea maxlength="2000"'+attr+'>'+val+'</textarea>':'<input '+(['SoLuongLop','MucThu'].includes(k)?'type="number" min="1" step="1"':'maxlength="2000"')+attr+' value="'+val+'">'
+   const field=choices[k]?'<select'+attr+'><option value="">Chọn…</option>'+opts(choices[k],k==='CachThu'?(r[k]||'Theo tháng'):r[k])+'</select>':k==='LichDay'?'<textarea maxlength="2000"'+attr+'>'+val+'</textarea>':'<input '+(['SoLuongLop','MucThu'].includes(k)?'type="number" min="1" step="1"':'maxlength="2000"')+attr+' value="'+val+'">'
    return '<label>'+l+field+'</label>'
   }).join('')+'</div>'
  }
@@ -187,6 +191,9 @@ function wizard(r={}){
  }
  function update(){
   const paid=el.CoThuKinhPhi.value==='Có'
+  el.CachThu.parentElement.hidden=!paid
+  el.CachThu.disabled=!paid||step!==2
+  el.MucThu.parentElement.firstChild.nodeValue='Mức thu (đồng/'+(el.CachThu.value==='Theo tháng'?'tháng':'buổi')+'/HS)'
   el.MucThu.parentElement.hidden=!paid
   el.MucThu.disabled=!paid||step!==2
   const norm=s=>s.replace(/\s/g,'').toUpperCase()
@@ -239,7 +246,7 @@ $('eye').onclick=()=>{
  $('eye').setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu')
 }
 $('eye').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('eye').click()}}
-$('help').onclick=e=>{e.preventDefault();$('notice').textContent='Vui lòng liên hệ quản trị viên của trường và cung cấp mã giáo viên để đặt lại mật khẩu.'}
+$('help').onclick=e=>{e.preventDefault();$('support').showModal()}
 $('menu').onclick=e=>{
  const b=e.target.closest('button')
  if(!b)return

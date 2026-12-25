@@ -4,15 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="logo.jpg"><title>Quản lý dạy thêm • THCS Núi Thành</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261225-3">
 <script defer src="lucide.min.js"></script>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script defer src="config.js"></script><script defer src="app.js"></script>
+<script defer src="config.js"></script><script defer src="app.js?v=20261225-3"></script>
 </head>
 <body>
 <main>
 <section id="login">
-<img class="seal" src="logo.jpg" alt="Logo Trường THCS Núi Thành">
+<img class="seal" width="110" height="110" style="max-width:100%;height:auto" src="logo.jpg" alt="Logo Trường THCS Núi Thành">
 <h1>TRƯỜNG THCS NÚI THÀNH</h1>
 <div class="subtitle">Quản lý dạy thêm <span>ngoài nhà trường</span></div>
 <form id="auth">
@@ -23,7 +23,7 @@
 <button class="primary">Đăng nhập</button><small role="status" id="notice"></small>
 </form></section>
 <section hidden id="home">
-<aside><img class="seal" src="logo.jpg" alt=""><strong>THCS NÚI THÀNH</strong>
+<aside><img class="seal" width="110" height="110" style="max-width:100%;height:auto" src="logo.jpg" alt=""><strong>THCS NÚI THÀNH</strong>
 <div id="menu"><button data-status=""><i data-lucide="house"></i>Trang tổng quan</button><button data-status="Chờ duyệt"><i data-lucide="clock"></i>Chờ duyệt</button><button data-status="Hợp lệ"><i data-lucide="file-check"></i>Hồ sơ hợp lệ</button><button data-status="Yêu cầu giải trình"><i data-lucide="messages-square"></i>Cần giải trình</button><button data-status="Cảnh báo"><i data-lucide="triangle-alert"></i>Cảnh báo</button></div>
 <span id="who"></span><button hidden id="logout"><i data-lucide="log-out"></i>Đăng xuất</button></aside>
 <div class="bar"><div><h1>Quản lý Dạy thêm Ngoài Nhà trường</h1><p>Thông tư 29/2024/TT-BGDĐT & Phụ lục 3 · Mẫu số 03</p></div>
@@ -31,6 +31,12 @@
 <div id="stats"></div>
 <section class="panel"><div class="bar tools"><h2>Danh sách hồ sơ <span id="count"></span></h2><input class="push" id="search" type="search" placeholder="Tìm giáo viên, cơ sở…" aria-label="Tìm kiếm"><button id="reset">Đặt lại</button></div>
 <div id="filters"></div><div id="results"></div></section></section></main>
+<dialog id="support" aria-labelledby="supportTitle">
+<h2 id="supportTitle">Quên mật khẩu?</h2>
+<p>Quét mã Zalo và gửi mã giáo viên cho quản trị viên để đặt lại mật khẩu.</p>
+<img width="300" src="zalo.jpg" alt="Mã QR liên hệ quản trị viên qua Zalo">
+<a href="zalo.jpg" download="Lien-he-Zalo.jpg">Tải mã QR về điện thoại</a>
+<form method="dialog"><button>Đóng</button></form></dialog>
 <dialog id="drawer"><div class="bar top"><h2 id="title"></h2><button class="push" id="close" aria-label="Đóng">✕</button></div><form id="body"></form></dialog>
 <div hidden id="busy"></div><div hidden id="toast" role="status"></div>
 </body></html>
