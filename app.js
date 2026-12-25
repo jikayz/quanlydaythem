@@ -65,8 +65,8 @@ async function refresh(){
 function filters(){return Array.from($('filters').querySelectorAll('select'),s=>s.value)}
 function fee(r){return r.CoThuKinhPhi==='Có'?'Có thu':'Miễn phí'}
 const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d')
-function badge(r){
- return '<span class="badge '+(r.TrangThaiDuyet==='DUYET_HOP_LE'?'green':r.TrangThaiDuyet==='CHO_DUYET'?'amber':'')+'">'+esc(statusMap[r.TrangThaiDuyet])+'</span>'+(r.ChiTietCanhBao?'<span class="badge red">'+esc(r.ChiTietCanhBao)+'</span>':'')
+function badge(r,compact=false){
+ return '<span class="badge '+(r.TrangThaiDuyet==='DUYET_HOP_LE'?'green':r.TrangThaiDuyet==='CHO_DUYET'?'amber':'')+'">'+esc(statusMap[r.TrangThaiDuyet])+'</span>'+(compact&&r.ChiTietCanhBao?'<span class="alertMini" title="'+esc(r.ChiTietCanhBao)+'" aria-label="'+esc(r.ChiTietCanhBao)+'">⚠ Cảnh báo</span>':r.ChiTietCanhBao?'<span class="badge red">'+esc(r.ChiTietCanhBao)+'</span>':'')
 }
 function render(){
  const f=filters(),q=fold($('search').value.trim())
@@ -79,7 +79,7 @@ function render(){
  visible=group.filter(r=>!f[4]||(f[4]==='Cảnh báo'?warn(r):statusMap[r.TrangThaiDuyet]===f[4]))
  if(mode===1)visible.sort((a,b)=>a.TenCoSo.localeCompare(b.TenCoSo,'vi'))
  $('count').textContent=visible.length
- $('results').innerHTML=visible.length?`<table><thead><tr>${['STT','Giáo viên & Phân hiệu','Cơ sở đào tạo','Lớp & Lịch dạy','Kinh phí','Trạng thái','Thao tác'].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${visible.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.TenGV)}</b><small>${esc(r.PhanHieu)}</small></td><td>${esc(r.TenCoSo)}</td><td>${esc(r.SoLuongLop)} lớp · ${esc(r.MonDayThem)}<small>${esc(r.LichDay)}</small></td><td>${fee(r)}${r.CoThuKinhPhi==='Có'?'<small>'+Number(r.MucThu).toLocaleString('vi-VN')+' ₫/'+(r.CachThu==='Theo tháng'?'tháng':'buổi')+'</small>':''}</td><td>${badge(r)}</td><td><button data-i="${i}">Chi tiết</button></td></tr>`).join('')}</tbody></table>`:'<article>Không có hồ sơ phù hợp.</article>'
+ $('results').innerHTML=visible.length?`<table><thead><tr>${['STT','Giáo viên & Phân hiệu','Cơ sở đào tạo','Lớp & Lịch dạy','Kinh phí','Trạng thái','Thao tác'].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${visible.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.TenGV)}</b><small>${esc(r.PhanHieu)}</small></td><td>${esc(r.TenCoSo)}</td><td>${esc(r.SoLuongLop)} lớp · ${esc(r.MonDayThem)}<small>${esc(r.LichDay)}</small></td><td class="${r.CoThuKinhPhi==='Có'?'paid':'free'}">${fee(r)}${r.CoThuKinhPhi==='Có'?'<small>'+Number(r.MucThu).toLocaleString('vi-VN')+' ₫/'+(r.CachThu==='Theo tháng'?'tháng':'buổi')+'</small>':''}</td><td>${badge(r,true)}</td><td><button data-i="${i}">Chi tiết</button></td></tr>`).join('')}</tbody></table>`:'<article>Không có hồ sơ phù hợp.</article>'
 }
 $('stats').onclick=e=>{
  const b=e.target.closest('button');if(!b)return
@@ -161,9 +161,10 @@ function wizard(r={}){
  const choices={CachThu:['Theo tháng','Theo buổi'],MoiQuanHeChuCoSo:relations,HinhThucHoc:['Trực tiếp','Trực tuyến','Kết hợp'],CoThuKinhPhi:['Có','Không']}
  function inputs(obj){
   return '<div class="grid">'+Object.entries(obj).map(([k,l])=>{
+   if(k==='LichDay')return '<div class="planner"><input type="hidden" name="LichDay"><b>Lịch dạy hằng tuần</b><p>Chọn các ngày có cùng giờ học và lớp. Bỏ tích ngày không dạy.</p><div id="slots"></div><button type="button" id="addSlot">+ Thêm khung giờ</button></div>'
    const attr=' required name="'+k+'"'
    const val=esc(r[k])
-   const field=choices[k]?'<select'+attr+'><option value="">Chọn…</option>'+opts(choices[k],k==='CachThu'?(r[k]||'Theo tháng'):r[k])+'</select>':k==='LichDay'?'<textarea maxlength="2000"'+attr+'>'+val+'</textarea>':'<input '+(['SoLuongLop','MucThu'].includes(k)?'type="number" min="1" step="1"':'maxlength="2000"')+attr+' value="'+val+'">'
+   const field=choices[k]?'<select'+attr+'><option value="">Chọn…</option>'+opts(choices[k],k==='CachThu'?(r[k]||'Theo tháng'):r[k])+'</select>':'<input '+(['SoLuongLop','MucThu'].includes(k)?'type="number" min="1" step="1"':'maxlength="2000"')+attr+' value="'+val+'">'
    return '<label>'+l+field+'</label>'
   }).join('')+'</div>'
  }
@@ -178,6 +179,7 @@ function wizard(r={}){
  ${Object.entries(proof).map(([k,l])=>`<h3>${l}</h3><input type="file" aria-label="${l}" accept="application/pdf,image/png,image/jpeg" name="${k}" ${r[k]?'':'required'}>`).join('')}
  <h3><input type="checkbox" id="commit" required> <label style="display:inline" for="commit">Tôi cam kết khai đúng thông tin và tuân thủ Thông tư 29/2024/TT-BGDĐT cùng các sửa đổi hiện hành.</label></h3></section>
  </article><footer class="bar"><button type="button" id="prev">Quay lại</button><button class="primary" id="next">Tiếp tục</button></footer>`
+ const saveSchedule=setupSchedule(r.LichDay||'')
  const pages=body.querySelectorAll('section'),el=body.elements
  function show(){
   openPanel((r.MaHoSo?'Sửa hồ sơ':'Khai báo mới')+' · '+(step+1)+'/4')
@@ -220,6 +222,7 @@ function wizard(r={}){
  $('prev').onclick=()=>{step--;show()}
  body.onsubmit=e=>{
   e.preventDefault()
+  if(step===2&&!saveSchedule())return
   if(step===2&&(!getRows().length||$('paste').value.trim()))return toast('Thêm học sinh và hoàn tất các dòng đã dán')
   if(step<3){step++;show();return}
   run(async()=>{
@@ -254,4 +257,54 @@ $('menu').onclick=e=>{
  $('filters').querySelectorAll('select')[4].value=b.dataset.status
  mode=['','','Hợp lệ','Cảnh báo'].indexOf(b.dataset.status)
  render()
+}
+
+function setupSchedule(previous){
+ const slots=$('slots')
+ function add(m){
+  const row=document.createElement('div')
+  row.className='slot'
+  const selected=m?m[1].split(', '):[]
+  row.innerHTML=`<div class="days">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<label><input type="checkbox" value="${d}" ${selected.includes(d)?'checked':''}>${d}</label>`).join('')}</div>
+  <div class="slotFields">
+  <label>Bắt đầu<input class="start" type="time" required value="${m?.[2]||''}"></label>
+  <label>Kết thúc<input class="end" type="time" required value="${m?.[3]||''}"></label>
+  <label>Lớp<input class="className" required maxlength="100" placeholder="Ví dụ 6A1" value="${esc(m?.[4])}"></label>
+  <button type="button" aria-label="Xóa khung giờ">Xóa</button></div>`
+  row.querySelector('button').onclick=()=>row.remove()
+  slots.append(row)
+ }
+ const legacy=[]
+ for(const line of previous.split('\n')){
+  const m=line.match(/^((?:T[2-7]|CN)(?:, (?:T[2-7]|CN))*) · ([0-2]\d:\d\d) – ([0-2]\d:\d\d) · (.+)$/)
+  if(m)add(m)
+  else legacy.push(line)
+ }
+ const old=legacy.join('\n')
+ if(old){
+  const box=document.createElement('div')
+  box.className='slot'
+  box.innerHTML='<b>Lịch đã lưu</b><p>'+esc(old)+'</p><label class="bar"><input type="checkbox" checked> Giữ lịch cũ</label>'
+  slots.prepend(box)
+ }
+ if(!previous)add()
+ $('addSlot').onclick=()=>{add();slots.lastElementChild.scrollIntoView({block:'nearest'})}
+ return ()=>{
+  const lines=[]
+  for(const row of slots.children){
+   const start=row.querySelector('.start')
+   if(!start){if(row.querySelector('input').checked)lines.push(old);continue}
+   const selected=Array.from(row.querySelectorAll(':checked'),x=>x.value)
+   const end=row.querySelector('.end'),name=row.querySelector('.className')
+   if(!selected.length){row.querySelector('input').focus();return toast('Chọn ít nhất một ngày cho mỗi khung giờ.')}
+   if(end.value<=start.value){end.focus();return toast('Giờ kết thúc phải sau giờ bắt đầu.')}
+   if(!name.value.trim()){name.focus();return toast('Nhập tên lớp.')}
+   lines.push([selected.join(', '),start.value+' – '+end.value,name.value.trim()].join(' · '))
+  }
+  const value=lines.join('\n')
+  if(!value)return toast('Vui lòng thêm lịch dạy.')
+  if(value.length>2000)return toast('Lịch dạy vượt quá 2.000 ký tự.')
+  body.elements.LichDay.value=value
+  return true
+ }
 }
