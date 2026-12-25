@@ -42,7 +42,9 @@ $('auth').onsubmit=e=>{
  e.preventDefault()
  run(async()=>{
   token=await api('login',Object.fromEntries(new FormData(e.target)))
-  sessionStorage.nt=token;e.target.reset();await refresh()
+  localStorage.ntName=$('remember').checked?e.target.elements.username.value:''
+  $('pw').type='password';$('eye').setAttribute('aria-label','Hiện mật khẩu')
+  sessionStorage.nt=token;e.target.reset();restoreName();await refresh()
  })
 }
 $('logout').onclick=()=>run(async()=>{try{await api('logout')}finally{clearSession()}})
@@ -65,6 +67,7 @@ function badge(r){
 }
 function render(){
  const f=filters(),q=fold($('search').value.trim())
+ document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('current',b.dataset.status===f[4]))
  const group=list.filter(r=>fold(r.TenGV+' '+r.TenCoSo).includes(q)&&f.slice(0,4).every((v,i)=>!v||v===(i===3?fee(r):r[filterKeys[i]])))
  const valid=r=>r.TrangThaiDuyet==='DUYET_HOP_LE',warn=r=>!!r.ChiTietCanhBao
  const totals=[new Set(group.map(r=>r.MaGV)).size,new Set(group.map(r=>r.MaSoGPKD)).size,group.filter(valid).length,group.filter(warn).length]
@@ -224,3 +227,24 @@ function wizard(r={}){
 $('create').onclick=()=>wizard()
 if(!API_URL)$('notice').textContent='Chưa kết nối Google Sheets. Cấu hình API_URL trong config.js.'
 if(token)run(refresh)
+
+function restoreName(){
+ $('auth').elements.username.value=localStorage.ntName||''
+ $('remember').checked=!!localStorage.ntName
+}
+restoreName()
+$('eye').onclick=()=>{
+ const show=$('pw').type==='password'
+ $('pw').type=show?'text':'password'
+ $('eye').setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu')
+}
+$('eye').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('eye').click()}}
+$('help').onclick=e=>{e.preventDefault();$('notice').textContent='Vui lòng liên hệ quản trị viên của trường và cung cấp mã giáo viên để đặt lại mật khẩu.'}
+$('menu').onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(!b.dataset.status)return $('reset').click()
+ $('filters').querySelectorAll('select')[4].value=b.dataset.status
+ mode=['','','Hợp lệ','Cảnh báo'].indexOf(b.dataset.status)
+ render()
+}

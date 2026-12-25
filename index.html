@@ -2,23 +2,30 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quản lý dạy thêm • THCS Núi Thành</title>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="logo.jpg"><title>Quản lý dạy thêm • THCS Núi Thành</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script defer src="lucide.min.js"></script>
 <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script defer src="config.js"></script><script defer src="app.js"></script>
 </head>
 <body>
-<header><div class="wrap bar"><span class="logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2"><path d="M2 11 16 4l14 7-14 7zM7 14v8q9 7 18 0v-8M29 11v11"/></svg></span><strong>TRƯỜNG THCS NÚI THÀNH</strong><span class="push" id="who"></span><button hidden id="logout">Đăng xuất</button></div></header>
-<main class="wrap">
-<section id="login" class="panel">
-<div class="hero"><i data-lucide="school"></i> THCS NÚI THÀNH<h1>Quản lý Dạy thêm<br>Ngoài Nhà trường</h1>Thông tư 29/2024/TT-BGDĐT & Phụ lục 3</div>
-<form id="auth"><h2>Đăng nhập</h2><p>Sử dụng tài khoản do trường cấp.</p>
-<label>Tên đăng nhập<input name="username" required autocomplete="username"></label>
-<label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label>
-<button class="primary">Đăng nhập <i data-lucide="arrow-right"></i></button><small id="notice"></small></form></section>
+<main>
+<section id="login">
+<img class="seal" src="logo.jpg" alt="Logo Trường THCS Núi Thành">
+<h1>TRƯỜNG THCS NÚI THÀNH</h1>
+<div class="subtitle">Quản lý dạy thêm <span>ngoài nhà trường</span></div>
+<form id="auth">
+<h2>Đăng nhập</h2>
+<label>Tên đăng nhập<input name="username" required placeholder="Nhập tên đăng nhập" autocomplete="username"></label>
+<label for="pw">Mật khẩu</label><div class="pw"><input id="pw" name="password" type="password" required placeholder="Nhập mật khẩu" autocomplete="current-password"><span role="button" tabindex="0" id="eye" aria-label="Hiện mật khẩu"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+<div class="bar options"><label><input type="checkbox" id="remember">Ghi nhớ tên đăng nhập</label><a class="push" href="#notice" id="help">Quên mật khẩu?</a></div>
+<button class="primary">Đăng nhập</button><small role="status" id="notice"></small>
+</form></section>
 <section hidden id="home">
+<aside><img class="seal" src="logo.jpg" alt=""><strong>THCS NÚI THÀNH</strong>
+<div id="menu"><button data-status=""><i data-lucide="house"></i>Trang tổng quan</button><button data-status="Chờ duyệt"><i data-lucide="clock"></i>Chờ duyệt</button><button data-status="Hợp lệ"><i data-lucide="file-check"></i>Hồ sơ hợp lệ</button><button data-status="Yêu cầu giải trình"><i data-lucide="messages-square"></i>Cần giải trình</button><button data-status="Cảnh báo"><i data-lucide="triangle-alert"></i>Cảnh báo</button></div>
+<span id="who"></span><button hidden id="logout"><i data-lucide="log-out"></i>Đăng xuất</button></aside>
 <div class="bar"><div><h1>Quản lý Dạy thêm Ngoài Nhà trường</h1><p>Thông tư 29/2024/TT-BGDĐT & Phụ lục 3 · Mẫu số 03</p></div>
 <button class="push" id="excel"><i data-lucide="download"></i>Xuất Excel</button><button class="primary" id="create"><i data-lucide="plus"></i>Khai báo mới</button></div>
 <div id="stats"></div>
